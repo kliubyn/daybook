@@ -5,7 +5,7 @@ description: Install, update or extend Daybook, a calm Mac dashboard for your wo
 
 # Daybook
 
-Version 1.0.0. Mac only.
+Version 1.1.0. Mac only.
 
 Daybook is one page that Claude publishes for the person and that they install as a Mac app from the Claude desktop app. It greets them, shows what is waiting on them today, how long they have been at it, and the few numbers they care about. Everything it keeps stays on their Mac:
 - `~/.config/daybook/` holds their settings (`config.json`) and what they type in (tasks, streaks, savings).
@@ -77,11 +77,14 @@ Add the sites to `me.sites`.
 
 ## Update
 
-When this skill has a newer version than their app (the version shows at the bottom of the app):
-1. Find their copy with `list_artifacts` (title `Daybook`).
-2. Republish `app/index.html` to it with `publish_files` and its current version as `base_version`.
-3. Tell them to quit and reopen the app. Their tasks and settings stay, because they live in `~/.config/daybook`.
-See `CHANGELOG.md` for what changed.
+The app does not update itself. When they ask to update Daybook:
+1. Get the newest skill first; the copy on their Mac may be old. Download it to a new temporary folder: `d=$(mktemp -d) && git clone --depth 1 https://github.com/kliubyn/daybook.git "$d/daybook" && echo "$d/daybook"`. Follow the Update steps in that copy's `skill/SKILL.md` from here on.
+2. If the skill is installed in `~/.claude/skills/daybook`, copy the contents of the downloaded `skill` folder over it, so the next update starts from this version.
+3. Find their copy of the app with `list_artifacts` (title `Daybook`). If there is none, this is an install, not an update.
+4. If they changed the page themselves, say that updating replaces their changes, and ask before going on.
+5. Republish the downloaded `skill/app/index.html` to it with `publish_files`, with its `slug` and its current version as `base_version`. Keep its title, icon and capabilities as they are: a calendar they connected stays connected.
+6. Tell them to quit Daybook (Command-Q), open it again, and click Allow if it asks. Their tasks and settings stay, because they live in `~/.config/daybook`.
+7. Say in a line or two what is new, from `CHANGELOG.md`.
 
 ## Uninstall
 

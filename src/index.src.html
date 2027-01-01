@@ -493,6 +493,13 @@ span.stk-n{padding:0;margin:0}
 .tlg .now{position:absolute;top:22px;bottom:0;width:1px;background:var(--acc);opacity:.8}
 .gantt .bar.plan{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--acc) 18%,transparent) 0 4px,transparent 4px 8px);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 65%,transparent)}
 .pjr.plan{--sc:var(--acc)}
+.pj-plan{display:flex;justify-content:space-between;gap:12px;width:100%;height:auto;min-height:40px;padding:10px 12px;border:0;border-radius:10px;background:var(--wash);box-shadow:none;color:var(--ink);font:inherit;font-size:13.5px;text-align:left;cursor:pointer;transition:background-color 140ms var(--ease-out),transform var(--dur-press,120ms) var(--ease-out)}
+.pj-plan span:last-child{color:var(--mute)}
+@media (hover:hover) and (pointer:fine){.pj-plan:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}}
+.pj-plan:active{transform:scale(.97)}
+/* a planned project that has started is ordinary work in progress: the active green, a plain bar */
+.pjr.plan.run{--sc:light-dark(#22a06b,#4cc38a)}
+.pjr.plan.run .gantt .bar.plan{background:color-mix(in srgb,var(--sc) 24%,transparent);box-shadow:none}
 .pj-foot{display:flex;gap:4px;align-items:center;margin:0 -2px;padding-top:8px;border-top:1px solid var(--line);transition:border-color 160ms var(--ease-out)}
 .pj-foot button{display:inline-flex;align-items:center;gap:7px;height:30px;min-height:0;padding:0 10px 0 8px;border-radius:8px;background:transparent;box-shadow:none;color:var(--mute);font:inherit;font-size:13px;font-weight:450;transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out),transform var(--dur-press,120ms) var(--ease-out)}
 .pj-foot button svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform 200ms var(--ease-out)}
@@ -524,7 +531,7 @@ span.stk-n{padding:0;margin:0}
 .gantt .due{position:absolute;top:4px;width:2px;height:20px;border-radius:1px;background:var(--ink);opacity:.5}
 .pj-scale{position:relative;height:16px;font-size:12px;color:var(--mute)}
 .pj-scale span{position:absolute;white-space:nowrap}
-.sheet{width:min(460px,calc(100vw - 40px));max-height:calc(100vh - 80px);padding:0;border:0;border-radius:18px;background:var(--card);color:var(--ink);overflow:visible;box-shadow:0 0 0 1px light-dark(rgb(20 20 24 / .06),rgb(255 255 255 / .09)),0 30px 70px -20px rgb(0 0 0 / .5),0 8px 20px -10px rgb(0 0 0 / .25)}
+.sheet{width:min(460px,calc(100vw - 40px));max-height:calc(100vh - 48px);padding:0;border:0;border-radius:18px;background:var(--card);color:var(--ink);overflow:hidden auto;overscroll-behavior:contain;box-shadow:0 0 0 1px light-dark(rgb(20 20 24 / .06),rgb(255 255 255 / .09)),0 30px 70px -20px rgb(0 0 0 / .5),0 8px 20px -10px rgb(0 0 0 / .25)}
 :root.glass .sheet{background:light-dark(rgb(255 255 255 / .94),rgb(36 36 40 / .96))}
 /* see-through window: everything that floats (tooltips, menus, the early-start picker, dialogs, the card gallery)
    is thin tinted glass like the cards, so the desktop's colour carries through instead of a flat grey box */
@@ -573,6 +580,7 @@ span.stk-n{padding:0;margin:0}
 .rg .tc-g button.s.e{background:none}
 .rg .tc-g button.s>span,.rg .tc-g button.e>span{background:var(--acc);color:light-dark(#fff,#16141f);font-weight:600}
 .rg .tc-g button.td:not(.s):not(.e)>span{color:var(--acc);font-weight:600}
+.rg .tc-g button.past:not(.s):not(.e)>span,.dp-g button.past:not([aria-pressed=true]){color:var(--mute)}
 @media (hover:hover) and (pointer:fine){.rg .tc-g button:not(:disabled):not(.s):not(.e):hover{background-color:transparent}.rg .tc-g button:not(:disabled):not(.s):not(.e):hover>span{background:color-mix(in srgb,var(--ink) 9%,transparent)}.rg-f button:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--ink) 7%,var(--wash))}}
 .pj-ed .fl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:500;color:var(--mute)}
 .pj-ed .seg{display:flex;width:100%;box-sizing:border-box;background:var(--wash);border-radius:10px;padding:3px}
@@ -634,6 +642,8 @@ span.stk-n{padding:0;margin:0}
 #todayCard .todo.fade-b{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
 #todayCard .todo.fade-t{-webkit-mask-image:linear-gradient(transparent,#000 28px);mask-image:linear-gradient(transparent,#000 28px)}
 #todayCard .todo.fade-t.fade-b{-webkit-mask-image:linear-gradient(transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+/* the list and "Add a task" share a box under the title, so the stuck row can never ride up over the title */
+#todayCard .tbody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 #todayCard .add{flex:none;margin-top:auto}
 /* the field's box sits 10px in from the card's sides; match that at the bottom */
 #todayCard{padding-bottom:10px}
@@ -1081,9 +1091,11 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid 
     <div class="stack" id="colA">
     <div class="card" id="todayCard" data-w="today">
       <div class="card-h"><h2>Today</h2><span id="todayMeta" class="meta"></span></div>
+      <div class="tbody">
       <ul id="today" class="todo"></ul>
       <button id="todayMore" class="more" type="button" hidden></button>
       <form id="addTask" class="add" autocomplete="off"><span class="plus" aria-hidden="true"><i></i></span><input id="taskIn" type="text" maxlength="140" placeholder="Add a task" aria-label="Add a task" enterkeyhint="done"><span class="ret" aria-hidden="true">Return ↵</span><button type="button" id="hidTog" class="link" hidden></button></form>
+      </div>
     </div>
     </div>
     <div class="stack" id="colB">
@@ -1360,8 +1372,9 @@ function sample() {
   }
   const k = n => { const d = new Date(base); d.setDate(d.getDate() - n); return keyOf(d); };
   const work = (from, to, h) => { const o = {}; for (let n = from; n >= to; n--) if (n % 7 < 5) o[k(n)] = h * (0.5 + ((n * 37) % 10) / 10); return o; };
-  const cl = (name, tie, inv, w, d90, ytd) => ({ name, tie, inv: inv.map(([n, e]) => [k(n), e]), work: w, d90, ytd, h30: 0, last: k(Math.min(...inv.map(x => x[0]))) });
-  const money = { year: base.getFullYear(), goal: 120000, ytd: 98400, done: base.getMonth(), pace: -4200, month: 4200, inc: [8200,9100,7600,10400,9800,8800,11200,9300,7900,8400,3500,4200].slice(0, base.getMonth() + 1), dupes: {}, unreadable: [],
+  const SI = [8200,9100,7600,10400,9800,8800,11200,9300,7900,8400,3500,4200], inc = SI.slice(0, base.getMonth() + 1), tot = inc.reduce((a, v) => a + v, 0);
+  const cl = (name, tie, inv, w, d90, ytd) => ({ name, tie, inv: inv.map(([n, e]) => [k(n), e]), work: w, d90, ytd: Math.round(ytd * tot / 98400 / 100) * 100, h30: 0, last: k(Math.min(...inv.map(x => x[0]))) });
+  const money = { year: base.getFullYear(), goal: 120000, ytd: tot, done: base.getMonth(), pace: -4200, month: inc[inc.length - 1], inc, prev: { year: base.getFullYear() - 1, ytd: 98400, inc: SI, cash_m: [] }, dupes: {}, unreadable: [],
     clients: [cl('Northwind', 'steady', [[3, 4000], [34, 4000], [65, 4000], [95, 4000]], {}, 12000, 40000),
               cl('Atlas Studio', 'active', [[9, 2600], [52, 3100]], work(60, 2, 2.5), 5700, 9800),
               cl('Juniper Labs', 'active', [[20, 1400]], work(40, 12, 1.2), 1400, 1400),
@@ -1845,7 +1858,8 @@ function stkInit() {
   stkSync();
 }
 // the Growth notes still read training and trainGoal, so they follow the streak called training
-function stkSync() { const t = stkData && stkData.habits.find(h => h.id === 'training'); if (t) { training = t.days; trainGoal = t.goal; } }
+// streaks are ticked by hand: Post on X used to fill itself from the newsletter's posting log, which is another account
+function stkSync() { if (stkData) for (const h of stkData.habits) delete h.src; const t = stkData && stkData.habits.find(h => h.id === 'training'); if (t) { training = t.days; trainGoal = t.goal; } }
 function saveStreaks() {
   if (data.sample || !stkData) return; stkSync();
   keepJson('streaks', 'streaks.json', { note: 'Your streaks in Daybook: what you want to keep doing, how many days a week, and the days you did it. Change them in the app.', ...stkData }, stkData);
@@ -1854,13 +1868,10 @@ const nbNow = () => data.navbar && data.navbar.error ? data.navbar.stale : data.
 function stkHabits() {
   if (data.sample) return stkSample || (stkSample = sampleStk());
   stkInit();
-  const nb = nbNow();
-  if (nb && nb.posts_daily && !stkData.seeded.x) { stkData.seeded.x = true; if (stkData.habits.length < STK_MAX) stkData.habits.push({ id: 'x', name: 'Post on X', goal: xWeekends ? 7 : 5, src: 'x', days: [] }); }
   return stkData.habits;
 }
 const stkCurH = () => stkCur ? stkHabits().find(h => h.id === stkCur) : null;
 function stkDays(h) {
-  if (h.src === 'x') { const pd = (nbNow() || {}).posts_daily || {}; return new Set(Object.keys(pd).filter(k => pd[k] > 0)); }
   return new Set(h.days || []);
 }
 const wkMon = k => addDays(k, -((dateOf(k).getDay() + 6) % 7));
@@ -1890,7 +1901,7 @@ function streaksView() {
   $('stkNav').hidden = !H.length; $('stkPrev').disabled = stkOff >= STK_BACK; $('stkNext').disabled = !past;
   $('stkCard').classList.toggle('stk-one', H.length === 1);
   $('stkAdd').hidden = H.length >= STK_MAX;
-  const pills = (h, set, small) => wk.map((k, i) => { const on = set.has(k); return '<button type="button" data-h="' + esc(h.id) + '" data-k="' + k + '" class="' + (on ? 'on' : '') + (k === td ? ' td' : '') + (k > td ? ' fu' : '') + '"' + (k > td || h.src ? ' disabled' : '') + ' aria-pressed="' + on + '" aria-label="' + esc(h.name + ', ' + DOW[(i + 1) % 7] + (on ? ', done' : '')) + '"' + (h.src ? ' title="Counted from your posts"' : '') + '>' + (small ? '' : 'MTWTFSS'[i]) + '<i></i></button>'; }).join('');
+  const pills = (h, set, small) => wk.map((k, i) => { const on = set.has(k); return '<button type="button" data-h="' + esc(h.id) + '" data-k="' + k + '" class="' + (on ? 'on' : '') + (k === td ? ' td' : '') + (k > td ? ' fu' : '') + '"' + (k > td ? ' disabled' : '') + ' aria-pressed="' + on + '" aria-label="' + esc(h.name + ', ' + DOW[(i + 1) % 7] + (on ? ', done' : '')) + '"' + '>' + (small ? '' : 'MTWTFSS'[i]) + '<i></i></button>'; }).join('');
   if (!H.length) {
     $('stkT').textContent = 'Streaks'; $('stkMeta').textContent = ''; $('stkH1').innerHTML = '';
     box.innerHTML = '<p class="mute small stk-e">Something you want to keep doing, a few days a week: a walk, reading, training.</p>'; return;
@@ -1917,7 +1928,7 @@ function streaksView() {
   box.innerHTML = '<div class="stk-r stk-hd" aria-hidden="true"><span></span><span class="stk-d">' + [...'MTWTFSS'].map((c, i) => '<b' + (wk[i] === td ? ' class="td"' : '') + '>' + c + '</b>').join('') + '</span><span class="stk-p"></span><span class="stk-s">Streak</span></div>' + rows.join('');
 }
 function stkTick(id, k) {
-  const h = stkHabits().find(x => x.id === id); if (!h || h.src) return;
+  const h = stkHabits().find(x => x.id === id); if (!h) return;
   const i = h.days.indexOf(k);
   if (i >= 0) h.days.splice(i, 1); else { h.days.push(k); h.days.sort(); }
   saveStreaks(); streaksView();
@@ -2320,6 +2331,9 @@ function savePj() {
 }
 function saveReplies() { keepJson('replies', 'replies.json', { note: 'How long replies took, counted by Daybook from the morning email check.', ...replies }, replies); }
 let tasks = localJson('tasks', []), training = localJson('training', []), todayOrder = localJson('order', []);
+// the income goal per year, set on the Year card; without one the goal the income script gives is used
+let goals = localJson('goals', {});
+function saveGoals() { keepJson('goals', 'goals.json', { note: 'Your income goal for each year, set on the Year card in Daybook.', goals }, goals); }
 // savings and investments she types in; the app connects to no bank or broker
 let savings = localJson('savings', { accounts: [], log: [] }), taxCfg = localJson('taxes', { rate: null, fixed: 0, paid: [] }), leads = localJson('leads', null);
 function saveSavings() { keepJson('savings', 'savings.json', { note: 'Savings and investments you keep in Daybook: one value per account per day. Nothing here connects to a bank or broker.', ...savings }, savings); }
@@ -2347,6 +2361,7 @@ async function loadOwn() {
   if (mt && mt.days) mac = { ...mt.days, ...mac };
   const ly = await fileJson('layout.json');
   if (ly && (Array.isArray(ly.a) || Array.isArray(ly.b))) { layout = ly; applyLayout(); }
+  const gl = await fileJson('goals.json'); if (gl && gl.goals) goals = gl.goals;
   const sv = await fileJson('savings.json'), tx = await fileJson('taxes.json'), ld = await fileJson('leads.json');
   if (sv && Array.isArray(sv.accounts)) savings = { accounts: sv.accounts, log: Array.isArray(sv.log) ? sv.log : [] };
   if (tx && typeof tx === 'object') { const { note, ...rest } = tx; taxCfg = { rate: null, fixed: 0, paid: [], ...rest }; }
@@ -2389,7 +2404,8 @@ function demoize(r) {
     if (!m || typeof m !== 'object') continue;
     if (m.error) m.error = 'The income tracker could not be read.';
     for (const k of ['goal', 'ytd', 'pace', 'month']) m[k] = dmAmt(m[k]);
-    for (const k of ['inc', 'cash_m']) if (Array.isArray(m[k])) m[k] = m[k].map(dmAmt);
+    for (const o of [m, m.prev]) for (const k of ['inc', 'cash_m']) if (o && Array.isArray(o[k])) o[k] = o[k].map(dmAmt);
+    if (m.prev) m.prev.ytd = dmAmt(m.prev.ytd);
     m.tracker = 'Income ' + (m.year || '') + '.xlsx'; m.dupes = {}; m.unreadable = []; m.inv_dir = '~/Documents/Invoices';
     for (const c of m.clients || []) {
       c.name = dmCo(c.name); c.project = c.project ? dmCo(c.project) : c.project; c.note = c.note ? dmTx(c.note) : c.note;
@@ -2422,14 +2438,14 @@ function demoOwnData() {
   const acc = [{ id: 'd1', name: 'Emergency fund' }, { id: 'd2', name: 'Index funds' }, { id: 'd3', name: 'Pension' }], log = [];
   for (let i = 11; i >= 0; i--) { const dt = keyOf(new Date(dateOf(t).getFullYear(), dateOf(t).getMonth() - i, 3)); log.push({ date: dt, id: 'd1', value: 12000 + (11 - i) * 400 }, { date: dt, id: 'd2', value: Math.round(21000 + (11 - i) * 1150 + Math.sin(i) * 900) }, { date: dt, id: 'd3', value: 8400 + (11 - i) * 300 }); }
   const tx = demoOwn && demoOwn.taxCfg ? { ...demoOwn.taxCfg, fixed_label: demoOwn.taxCfg.fixed_label ? 'Payroll tax (111)' : demoOwn.taxCfg.fixed_label, fixed: dmAmt(demoOwn.taxCfg.fixed), paid: (demoOwn.taxCfg.paid || []).map(p => Object.fromEntries(Object.entries(p).map(([a, b]) => [a, a === 'q' ? b : dmAmt(b)]))) } : taxCfg;
-  const pj = dmKeys(demoOwn ? demoOwn.pjCfg : pjCfg, v => ({ ...v, price: dmAmt(v.price), left: dmAmt(v.left), rate: dmAmt(v.rate) }));
+  const pj = dmKeys(demoOwn ? demoOwn.pjCfg : pjCfg, v => ({ ...v, price: dmAmt(v.price), left: dmAmt(v.left), rate: dmAmt(v.rate), ytd: dmAmt(v.ytd) }));
   const rp = demoOwn && demoOwn.replies ? { open: dmKeys(demoOwn.replies.open), done: (demoOwn.replies.done || []).map(([c, ...x]) => [dmCo(c), ...x]) } : replies;
   return { tasks, todayOrder: [], leads, savings: { accounts: acc, log }, taxCfg: tx, pjCfg: pj, replies: rp };
 }
 function demoSet(on) {
   if (on === DEMO || !data || data.sample) return;
   if (on) {
-    demoOwn = { tasks, todayOrder, leads, savings, taxCfg, pjCfg, pjPlan, replies };
+    demoOwn = { tasks, todayOrder, leads, savings, taxCfg, pjCfg, pjPlan, replies, goals };
     demoReal = data; dmMap = new Map();
     // nothing is written while the demo is on
     const S = Storage.prototype, fs = desktop && desktop.fs;
@@ -2437,11 +2453,11 @@ function demoSet(on) {
     S.setItem = function () {}; S.removeItem = function () {};
     if (fs && fs.writeFile) fs.writeFile = () => Promise.resolve();
     DEMO = true; data = demoize(demoReal);
-    ({ tasks, todayOrder, leads, savings, taxCfg, pjCfg, replies } = demoOwnData()); pjPlan = [];
+    ({ tasks, todayOrder, leads, savings, taxCfg, pjCfg, replies } = demoOwnData()); pjPlan = []; goals = {};
   } else {
     const g = demoGuard; if (g) { Storage.prototype.setItem = g.set; Storage.prototype.removeItem = g.rm; if (g.fs && g.w) g.fs.writeFile = g.w; }
     DEMO = false; data = demoReal || data; demoReal = null;
-    if (demoOwn) ({ tasks, todayOrder, leads, savings, taxCfg, pjCfg, pjPlan, replies } = demoOwn); demoOwn = null;
+    if (demoOwn) ({ tasks, todayOrder, leads, savings, taxCfg, pjCfg, pjPlan, replies, goals } = demoOwn); demoOwn = null;
   }
   stkSample = null; render(); SND.play(on ? 'open' : 'close');
   undoShow(on ? 'Demo data. Nothing is saved' : 'Your own data again', null);
@@ -2741,23 +2757,26 @@ $('savings').addEventListener('keydown', e => {
 function taxView(m) {
   const box = $('tax'); if (!box) return;
   if (!m) { box.innerHTML = '<p class="mute">Shows once your invoices are read.</p>'; return; }
-  const now = new Date(nowMs()), y = now.getFullYear(), q = Math.floor(now.getMonth() / 3), cm = m.cash_m || [];
-  const qInc = [0, 1, 2].reduce((t, i) => t + (m.inc[q * 3 + i] || 0) - (cm[q * 3 + i] || 0), 0);
+  const now = new Date(nowMs()), cy = now.getFullYear(), cq = Math.floor(now.getMonth() / 3), of = yr => m.year === yr ? m : m.prev && m.prev.year === yr ? m.prev : null;
+  // while the quarter that just ended can still be filed (to the 20th, or 30 January for Q4), that one is on show
+  const filing = now.getMonth() % 3 === 0 && now.getDate() <= (cq ? 20 : 30) && of(cq ? cy : cy - 1);
+  const y = filing && !cq ? cy - 1 : cy, q = filing ? (cq + 3) % 4 : cq, src = of(y) || {}, si = src.inc || [], cm = src.cash_m || [];
+  const qInc = [0, 1, 2].reduce((t, i) => t + (si[q * 3 + i] || 0) - (cm[q * 3 + i] || 0), 0);
   // her usual rate: income tax and VAT paid over what she invoiced, across the quarters your accountant filed
   const paid = (taxCfg.paid || []).filter(p => p.income > 0), pi = paid.reduce((t, p) => t + p.income, 0);
   const learnt = pi ? paid.reduce((t, p) => t + (p.m130 || 0) + (p.m303 || 0), 0) / pi * 100 : null;
   const r = taxCfg.rate != null ? +taxCfg.rate : learnt, fixed = +taxCfg.fixed || 0;
   // Modelo 130 and 303: Q1 to Q3 from the 1st to the 20th of the next month, Q4 from 1 to 30 January
   const from = q === 3 ? new Date(y + 1, 0, 1) : new Date(y, q * 3 + 3, 1), to = q === 3 ? new Date(y + 1, 0, 30) : new Date(y, q * 3 + 3, 20);
-  const left = Math.round((to - new Date(y, now.getMonth(), now.getDate())) / 864e5);
+  const left = Math.round((to - new Date(cy, now.getMonth(), now.getDate())) / 864e5);
   const when = from.getDate() + ' to ' + to.getDate() + ' ' + MON[to.getMonth()];
   $('taxMeta').textContent = 'Q' + (q + 1) + ' ' + y;
   const rTxt = r != null ? (Math.round(r * 10) / 10) + '%' : 'Set it';
   const rb = '<button class="vbtn" type="button" id="taxRate" aria-label="Change your usual tax rate">' + rTxt + '</button>';
   const basis = taxCfg.rate != null ? 'the rate you set' : paid.length ? 'what you paid in ' + paid.map(p => 'Q' + String(p.q).slice(-1)).join(' and ') : '';
-  box.innerHTML = '<p class="figure"' + (r != null ? ' title="An estimate from your invoices, without cash work. Carlos sends the real figures before filing."' : '') + '>' + (r != null ? eur(qInc * r / 100 + fixed) : eur(qInc)) + '</p>' +
-    '<p class="mute" style="margin-top:6px">' + (r != null ? 'Likely bill for this quarter, due ' + esc(when) + '. Based on ' + esc(basis) + '.' : 'Invoiced since 1 ' + MON[q * 3] + '. Set your usual rate to see the likely bill.') + '</p>' +
-    '<div class="kv"><span>Invoiced this quarter</span><span>' + eurFull(qInc) + '</span></div>' +
+  box.innerHTML = '<p class="figure"' + (r != null ? ' title="An estimate from your invoices, without cash work. Your accountant sends the real figures before filing."' : '') + '>' + (r != null ? eur(qInc * r / 100 + fixed) : eur(qInc)) + '</p>' +
+    '<p class="mute" style="margin-top:6px">' + (r != null ? 'Likely bill for ' + (filing ? 'Q' + (q + 1) : 'this quarter') + ', due ' + esc(when) + '. Based on ' + esc(basis) + '.' : (filing ? 'Invoiced in Q' + (q + 1) : 'Invoiced since 1 ' + MON[q * 3]) + '. Set your usual rate to see the likely bill.') + '</p>' +
+    '<div class="kv"><span>Invoiced ' + (filing ? 'in Q' + (q + 1) : 'this quarter') + '</span><span>' + eurFull(qInc) + '</span></div>' +
     '<div class="kv tight"><span>Your usual rate</span><span>' + rb + '</span></div>' +
     (fixed ? '<div class="kv tight"><span>' + esc(taxCfg.fixed_label || 'Fixed each quarter') + '</span><span>' + eurFull(fixed) + '</span></div>' : '') +
     '<div class="kv tight"><span class="mute">Days to file</span><span class="mute">' + (left > 0 ? left : 'Due now') + '</span></div>';
@@ -2992,18 +3011,31 @@ $('ldClose').addEventListener('click', () => { ldOpen = false; leadsView(); $('l
 function yearView(m, clients) {
   const box = $('year');
   if (!m) { $('yearTitle').textContent = 'This year'; $('yearMeta').textContent = ''; box.innerHTML = '<p class="mute">' + (data.money && data.money.error ? esc(data.money.error) : 'Income is not set up.') + '</p>'; return; }
+  const m0 = m, own = +goals[m.year] || 0, lent = !own && !DEMO && m.goal_year && m.goal_year !== m.year; // lent: still last year's goal
+  m = { ...m, goal: own || m.goal };
   const now = new Date(nowMs()), cur = now.getFullYear() === m.year ? now.getMonth() : 11;
   const start = new Date(m.year, 0, 1), end = new Date(m.year + 1, 0, 1);
   const frac = Math.min(1, (now - start) / (end - start)), pace = m.goal * frac, gap = m.ytd - pace;
   const togo = m.goal - m.ytd, left = 12 - cur;
   $('yearTitle').textContent = String(m.year);
-  $('yearMeta').textContent = 'Goal ' + eur(m.goal);
+  const old = data.money && data.money.error && data.money.stale_at;
+  $('yearMeta').title = old && !DEMO ? data.money.error : '';
+  if (old) $('yearMeta').textContent = 'Not updated since ' + shortD((d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()))(new Date(old * 1000)));
+  else {
+    $('yearMeta').innerHTML = '<button class="vbtn" type="button" id="yearGoal" title="Change your goal for ' + m.year + '">' + (lent ? 'Set ' + m.year + ' goal' : 'Goal ' + eur(m.goal)) + '</button>';
+    $('yearGoal').onclick = e => inlineIn(e.currentTarget, String(Math.round(m.goal)), '', 'Your income goal for ' + m.year + '; leave empty to go back to the one from your income script', v => {
+      const n = v == null ? null : parseMoney(/^\D*\d{1,3}(\.\d{3})+\D*$/.test(v) ? v.replace(/\./g, '') : v); // 220.000 is 220,000
+      if (v != null && !v.trim()) { delete goals[m.year]; saveGoals(); }
+      else if (n > 0 && (n !== m.goal || lent)) { goals[m.year] = Math.round(n); saveGoals(); }
+      yearView(m0, clients);
+    });
+  }
   const inc = Array.from({ length: 12 }, (_, i) => (m.inc || [])[i] || 0), tgt = m.goal / 12;
   const top = Math.max(tgt * 1.25, ...inc), lk = likely(m, clients || []);
   const lkW = lk ? Math.min(100, lk.total / m.goal * 100).toFixed(2) : 0;
   const lkT = lk ? lk.parts.map(p => p[0] + ' ' + eur(p[1])).join(', ') : '';
   box.innerHTML = '<p class="figure">' + eur(m.ytd) + '</p>' +
-    '<p class="mute" style="margin-top:6px">' + Math.round(m.ytd / m.goal * 100) + '% of the goal. ' + (togo > 0 ? eur(togo) + ' to go.' : 'Goal reached.') + '</p>' +
+    '<p class="mute" style="margin-top:6px">' + Math.round(m.ytd / m.goal * 100) + '% of ' + (lent ? 'last year\u2019s goal' : 'the goal') + '. ' + (togo > 0 ? eur(togo) + ' to go.' : 'Goal reached.') + '</p>' +
     '<div class="prog" title="The line is where an even pace would be today">' + (lk ? '<s style="width:' + lkW + '%"></s>' : '') + '<i style="width:' + Math.min(100, m.ytd / m.goal * 100).toFixed(2) + '%"></i><b style="left:calc(' + (frac * 100).toFixed(2) + '% - 1px)"></b></div>' +
     '<p class="small mute">' + (gap >= 0 ? eur(gap) + ' ahead of an even pace' : eur(-gap) + ' behind an even pace for today') + '</p>' +
     '<div class="months" aria-label="Invoiced per month">' + inc.map((v, i) => '<div class="m' + (i === cur ? ' cur' : i > cur ? ' future' : '') + '"' + (i > cur ? '' : ' data-v="' + esc(eur(v)) + '" data-t="' + esc(MON[i] + (i === cur ? ' so far' : '') + (tgt ? ', ' + Math.round(v / tgt * 100) + '% of the monthly goal' : '')) + '"') + '><i style="height:' + Math.max(i > cur ? 0 : 2, v / top * 100).toFixed(1) + '%"></i></div>').join('') + '<div class="tgt" style="bottom:' + (tgt / top * 100).toFixed(1) + '%"></div></div>' +
@@ -3376,6 +3408,55 @@ function note(text, btn, fn, busy) {
   if (btn) { const b = document.createElement('button'); b.className = 'main'; b.type = 'button'; b.textContent = btn; b.onclick = fn; n.appendChild(b); }
 }
 
+/* macOS will not let the Python this app starts read iCloud Drive (it is started through zsh, which macOS never asks
+   about), so the app copies what the money card needs itself: the income builder, the 'Income <year>' trackers at the
+   top of Documents or one folder down, and the PDFs in Documents/Invoices. Only changed files are copied, about once
+   an hour or on Refresh. reader.py reads the copy, and an error here reaches the money card instead of old figures. */
+const MIRROR = '~/Library/Caches/daybook/icloud';
+async function mirrorMoney(force) {
+  const fs = desktop && desktop.fs;
+  if (!fs) return;
+  let conf; try { conf = JSON.parse(await fs.readFile('~/.config/daybook/config.json', 'utf8')); } catch (e) { return; }
+  const b = conf.money && conf.money.builder;
+  if (!b || !/Mobile Documents/.test(b)) return;
+  try { if (!force && Date.now() - (+localStorage.getItem('mirrorAt') || 0) < 50 * 60000) return; } catch (e) {}
+  const parts = b.replace(/\/+$/, '').split('/'), file = parts.pop(), dash = parts.pop(), docs = parts.join('/');
+  let man = {}; try { man = JSON.parse(await fs.readFile(MIRROR + '/manifest.json', 'utf8')); } catch (e) {}
+  const had = man.files || {}, files = {};
+  const take = async (rel, since) => {
+    const st = await fs.stat(docs + '/' + rel), o = had[rel];
+    if (since && st.mtimeMs < since) return;   // the builder skips these too
+    if (!o || o.m !== st.mtimeMs || o.s !== st.size || !(await fs.exists(MIRROR + '/' + rel))) {
+      await fs.mkdir((MIRROR + '/' + rel).replace(/\/[^/]*$/, ''), { recursive: true });
+      await fs.copyFile(docs + '/' + rel, MIRROR + '/' + rel);
+    }
+    files[rel] = { m: st.mtimeMs, s: st.size };
+  };
+  const out = { at: Date.now(), builder: dash + '/' + file, files };
+  try {
+    await take(dash + '/' + file);
+    // this year and last year are read; PDFs older than the December before them are not, so they are not copied
+    const yr = new Date().getFullYear() - 1;
+    const trk = n => /^Income \d{4}.*\.xlsx$/.test(n) && !/accountant|backup|old|draft|~\$/i.test(n);
+    for (const e of await fs.readdir(docs)) {
+      if (e.name.startsWith('.')) continue;
+      if (e.isFile && trk(e.name)) await take(e.name);
+      else if (e.isDirectory && e.name !== 'Invoices') {
+        const sub = await fs.readdir(docs + '/' + e.name).catch(() => []);
+        for (const f of sub) if (f.isFile && trk(f.name)) await take(e.name + '/' + f.name);
+      }
+    }
+    for (const e of await fs.readdir(docs + '/Invoices')) if (e.isFile && /\.pdf$/i.test(e.name)) await take('Invoices/' + e.name, new Date(yr - 1, 11, 1).getTime());
+    for (const rel of Object.keys(had)) if (!files[rel]) await fs.rm(MIRROR + '/' + rel, { force: true }).catch(() => {});
+    try { localStorage.setItem('mirrorAt', String(Date.now())); } catch (e) {}
+  } catch (e) {
+    out.error = String(e && e.message || e).slice(0, 200);
+    out.files = had;
+  }
+  await fs.mkdir(MIRROR, { recursive: true }).catch(() => {});
+  await fs.writeFile(MIRROR + '/manifest.json', JSON.stringify(out)).catch(() => {});
+}
+
 async function read(force) {
   if (running || !desktop || !desktop.childProcess) return;
   running = true; $('refresh').classList.add('busy');
@@ -3383,6 +3464,7 @@ async function read(force) {
   const tick = setInterval(() => { $('updated').textContent = 'Reading, ' + Math.round((Date.now() - t0) / 1000) + 's'; }, 1000);
   if (first) note('Reading your Claude sessions, invoices and sites. About a minute the first time.', null, null, true);
   try {
+    await mirrorMoney(force === true).catch(() => {});
     const r = await desktop.childProcess.exec((force === true ? 'DAYBOOK_FORCE=1 ' : '') + 'PATH=/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin:$PATH python3 -', { input: $('reader').textContent, timeout: 300000 });
     if (r.code !== 0) throw new Error((r.stderr || 'reader failed').trim().split('\n').pop());
     data = JSON.parse(r.stdout);
@@ -3424,7 +3506,7 @@ function icon() { return DOCK_ICON; }
 
 
 /* ---------- first open: name, currency, and what the app reads ---------- */
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 document.querySelectorAll('.obV').forEach(e => { e.textContent = APP_VERSION; });
 const OB_CUR = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'JPY'];
 let obShown = false;
@@ -3551,6 +3633,7 @@ const inDays = n => n <= 0 ? 'the same day' : n === 1 ? 'a day' : n + ' days';
 
 /* ---------- invoices ---------- */
 // hours of work since the last invoice (or since the start); Today and Invoices use the same number
+const ytdOwn = cfg => cfg.ytd != null && cfg.ytdY === new Date(nowMs()).getFullYear() ? cfg.ytd : null; // Earned this year, typed in; it ends with its year
 function unbilled(c) { const last = (c.inv || []).map(v => v[0]).sort().pop() || ''; return { h: Object.entries(c.work || {}).filter(([k]) => k > last).reduce((a, [, v]) => a + v, 0), last }; }
 // what a client still owes, from the price or rate set in Projects; dollars at the rate her invoices show
 const kindC = c => (pjCfg[c.name] || {}).kind || (c.st === 'monthly' ? 'monthly' : 'project');
@@ -3569,8 +3652,10 @@ function likely(m, clients) {
   const now = new Date(nowMs()); if (!m || now.getFullYear() !== m.year) return null;
   const cur = now.getMonth(), curK = now.getFullYear() + '-' + pad(cur + 1), endK = m.year + '-12-31', parts = [];
   for (const c of clients) {
-    if (!['active', 'waiting', 'monthly'].includes(c.st) || c.goodwill) continue;
-    const o = owed(c), cfg = pjCfg[c.name] || {};
+    if (c.goodwill) continue;
+    // an amount still to invoice that is due this year counts even when the mail says the client is finished
+    const o = owed(c), cfg = pjCfg[c.name] || {}, open = ['active', 'waiting', 'monthly'].includes(c.st);
+    if (!open && !(o.kind === 'project' && o.v && cfg.due && cfg.due <= endK)) continue;
     if (o.kind === 'monthly') {
       const inv = [...(c.inv || [])].sort((a, b) => a[0] < b[0] ? -1 : 1), usual = median(inv.filter(v => !v[0].startsWith(curK)).slice(-3).map(v => v[1])) || 0;
       const n = (inv.some(v => v[0].startsWith(curK)) ? 0 : 1) + (11 - cur);
@@ -3625,12 +3710,12 @@ function rangeField(r, td) {
   const f = (w, l) => '<button type="button" data-rw="' + w + '" aria-pressed="' + (rgWhich === w) + '">' + l + '<b>' + esc(wd(r[w])) + '</b></button>';
   const m0 = rgM || firstOf(r[rgWhich], 0), md = dateOf(m0), last = new Date(md.getFullYear(), md.getMonth() + 1, 0).getDate(), lead = (md.getDay() + 6) % 7;
   let h = '<div class="rg"><div class="rg-f">' + f('start', 'Starts') + f('end', 'Ends') + '</div><div class="tk-cal"><div class="tc-h"><b>' + MON[md.getMonth()] + ' ' + md.getFullYear() + '</b><span>' +
-    '<button type="button" data-rm="-1" aria-label="Previous month"' + (m0 <= firstOf(td, 0) ? ' disabled' : '') + '><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>' +
+    '<button type="button" data-rm="-1" aria-label="Previous month"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>' +
     '<button type="button" data-rm="1" aria-label="Next month"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></span></div><div class="tc-g">' +
     ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => '<i>' + d + '</i>').join('') + '<span></span>'.repeat(lead);
   for (let d = 1; d <= last; d++) {
-    const k = keyOf(new Date(md.getFullYear(), md.getMonth(), d)), c = [k === td ? 'td' : '', k === r.start ? 's' : '', k === r.end ? 'e' : '', k > r.start && k < r.end ? 'in' : ''].filter(Boolean).join(' ');
-    h += '<button type="button" data-rd="' + k + '" aria-label="' + esc(dayName(k)) + '" aria-pressed="' + (k === r.start || k === r.end) + '"' + (k < td ? ' disabled' : '') + (c ? ' class="' + c + '"' : '') + '><span>' + d + '</span></button>';
+    const k = keyOf(new Date(md.getFullYear(), md.getMonth(), d)), c = [k === td ? 'td' : k < td ? 'past' : '', k === r.start ? 's' : '', k === r.end ? 'e' : '', k > r.start && k < r.end ? 'in' : ''].filter(Boolean).join(' ');
+    h += '<button type="button" data-rd="' + k + '" aria-label="' + esc(dayName(k)) + '" aria-pressed="' + (k === r.start || k === r.end) + '"' + (c ? ' class="' + c + '"' : '') + '><span>' + d + '</span></button>';
   }
   for (let n = lead + last; n < 42; n++) h += '<span style="height:32px"></span>';
   return h + '</div></div></div>';
@@ -3651,10 +3736,10 @@ function dueField(name, due, opts, td) {
   if (!open) return h;
   const m0 = dpM || firstOf(due || td, 0), md = dateOf(m0), last = new Date(md.getFullYear(), md.getMonth() + 1, 0).getDate(), lead = (md.getDay() + 6) % 7;
   h += '<div class="dp" role="group" aria-label="' + esc(MON[md.getMonth()] + ' ' + md.getFullYear()) + '"><div class="dp-h"><b>' + MON[md.getMonth()] + ' ' + md.getFullYear() + '</b><span>' +
-    '<button type="button" data-dpm="-1" aria-label="Previous month"' + (m0 <= firstOf(td, 0) ? ' disabled' : '') + '><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>' +
+    '<button type="button" data-dpm="-1" aria-label="Previous month"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>' +
     '<button type="button" data-dpm="1" aria-label="Next month"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></span></div><div class="dp-g">' +
     ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => '<i>' + d + '</i>').join('') + '<span></span>'.repeat(lead);
-  for (let d = 1; d <= last; d++) { const k = keyOf(new Date(md.getFullYear(), md.getMonth(), d)); h += '<button type="button" data-due="' + k + '" aria-label="' + esc(dayName(k)) + '" aria-pressed="' + (k === due) + '"' + (k < td ? ' disabled' : '') + (k === td ? ' class="td"' : '') + '>' + d + '</button>'; }
+  for (let d = 1; d <= last; d++) { const k = keyOf(new Date(md.getFullYear(), md.getMonth(), d)); h += '<button type="button" data-due="' + k + '" aria-label="' + esc(dayName(k)) + '" aria-pressed="' + (k === due) + '"' + (k === td ? ' class="td"' : k < td ? ' class="past"' : '') + '>' + d + '</button>'; }
   return h + '</div></div>';
 }
 function projectsView(clients) {
@@ -3666,6 +3751,13 @@ function projectsView(clients) {
   const fin = clients.filter(c => (c.st === 'finished' || live(c)) && isDone(c));
   const td = data.today, dd = dateOf(td), eomK = keyOf(new Date(dd.getFullYear(), dd.getMonth() + 1, 0));
   const plan = pjPlan.filter(p => p.end >= td).sort((x, y) => x.start < y.start ? -1 : 1);
+  // a plan named after a client on the timeline ("Acme website" for Acme) sits on that client's row, not a row of its own
+  const joined = new Map();
+  for (const p of plan) {
+    const pn = p.name.toLowerCase().trim(), c = list.find(c => { const cn = c.name.toLowerCase(); return pn === cn || pn.startsWith(cn + ' '); });
+    if (c && !joined.has(c.name)) joined.set(c.name, p);
+  }
+  const own = new Set(joined.values());
   let s0 = addDays(td, -26 * 7), e0 = addDays(td, 14 * 7);
   for (const p of plan) if (p.end > addDays(e0, -21)) e0 = addDays(p.end, 21);
   const TW = gapDays(s0, e0) * PX, xp = k => Math.min(TW, gapDays(s0, k) * PX);
@@ -3697,10 +3789,22 @@ function projectsView(clients) {
     }
     for (const [k, v] of c.inv || []) if (k >= s0 && k <= td) { const r = Math.round(7 + Math.min(5, Math.sqrt(v) / 12)); lane += '<i class="ivd" data-tt="' + esc(eur(v)) + '" data-ts="' + esc('Invoiced ' + shortD(k)) + '" style="left:' + xp(k) + 'px;width:' + r + 'px;height:' + r + 'px"></i>'; }
     let g = '<div class="gantt' + (solo ? ' solo' : '') + '"><span class="lane">' + lane + '</span>' + (solo ? '' : '<span class="bar" style="left:' + a + 'px;width:' + w + 'px">' + (fill != null ? '<i class="' + (est ? 'est' : done || hourly ? 'soft' : '') + '" style="width:' + Math.max(0, Math.min(100, fill)).toFixed(1) + '%"></i>' : '') + '</span>');
-    if (tick) g += '<span class="due" style="left:' + xp(cfg.due) + 'px" title="Due ' + esc(shortD(cfg.due)) + '"></span>';
+    const jp = joined.get(c.name);
+    let jpMeta = '';
+    if (jp) {
+      const pa = xp(jp.start), pw = Math.max(6, xp(jp.end) - pa), on = jp.start <= td, span = Math.max(1, gapDays(jp.start, jp.end));
+      const gone = on ? Math.min(span, gapDays(jp.start, td) + 1) : 0, left = gapDays(td, jp.end);
+      const rest = jp.name.trim().slice(c.name.length).trim(), what = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) + ', ' : '';
+      g = '<div class="gantt"><span class="lane">' + lane + '</span><span class="bar' + (on ? '' : ' plan') + '" style="left:' + pa + 'px;width:' + pw + 'px">' + (on ? '<i style="width:' + Math.round(gone / span * 100) + '%"></i>' : '') + '</span>' +
+        '<span class="lab" style="left:' + (pa + pw) + 'px">' + esc(what + shortD(jp.start) + ' to ' + shortD(jp.end)) + '</span></div>';
+      const pr = jp.price ? curSym(jp.cur || CURC) + eur(jp.price).slice(SYM.length) + ' agreed, ' : '';
+      jpMeta = esc(pr + (on ? (left <= 0 ? 'ends today' : left + (left === 1 ? ' day' : ' days') + ' left') : 'starts ' + shortD(jp.start)));
+      jpMeta = jpMeta.charAt(0).toUpperCase() + jpMeta.slice(1);
+    }
+    if (tick && !jp) g += '<span class="due" style="left:' + xp(cfg.due) + 'px" title="Due ' + esc(shortD(cfg.due)) + '"></span>';
     const lab = done ? 'Done' : monthly ? 'Invoice ' + shortD(eomK) : hourly ? 'Hourly' : prog != null ? (est ? 'About ' : '') + prog + '%' : '';
-    if (lab) g += '<span class="lab' + (est ? ' est' : '') + '" style="left:' + Math.max(a + w, tick ? xp(cfg.due) + 6 : 0) + 'px"' + (est ? ' title="Guessed from the time to the due date. Click to set it."' : '') + '>' + esc(lab) + '</span>';
-    g += '</div>';
+    if (lab && !jp) g += '<span class="lab' + (est ? ' est' : '') + '" style="left:' + Math.max(a + w, tick ? xp(cfg.due) + 6 : 0) + 'px"' + (est ? ' title="Guessed from the time to the due date. Click to set it."' : '') + '>' + esc(lab) + '</span>';
+    if (!jp) g += '</div>';
     const curK = td.slice(0, 7);
     const hrs = Object.entries(c.work || {}).filter(([k]) => k.startsWith(curK)).reduce((t, [, v]) => t + v, 0);
     let ball, you = false;
@@ -3711,18 +3815,27 @@ function projectsView(clients) {
     else ball = 'Last touch ' + agoK(lastT);
     const sp = replySpeed(c.name);
     const sub = (tick ? 'Due ' + shortD(cfg.due) + '. ' : '') + ball + (sp ? ', usually in ' + inDays(sp.med) : '');
-    const mt = (hrs >= .5 ? '<b>' + Math.round(hrs) + ' h</b> in ' + MON[+curK.slice(5) - 1].slice(0, 3) : 'No hours in ' + MON[+curK.slice(5) - 1].slice(0, 3)) + '<br>' + (c.ytd ? esc(eur(c.ytd)) + ' this year' : 'Not invoiced this year');
+    const yearT = ytdOwn(cfg) != null ? esc(eur(cfg.ytd)) + ' this year' : c.ytd ? esc(eur(c.ytd)) + ' this year' : 'Not invoiced this year';
+    const mt = jpMeta ? jpMeta + '<br>' + yearT : (hrs >= .5 ? '<b>' + Math.round(hrs) + ' h</b> in ' + MON[+curK.slice(5) - 1].slice(0, 3) : 'No hours in ' + MON[+curK.slice(5) - 1].slice(0, 3)) + '<br>' + (ytdOwn(cfg) != null ? esc(eur(cfg.ytd)) + ' this year' : c.ytd ? esc(eur(c.ytd)) + ' this year' : 'Not invoiced this year');
     rows.push({ key: c.name, cls: 'st-' + c.st + (done ? ' fin' : ''), name: '<div class="nm"><i></i>' + esc(c.name) + '</div><div class="nt' + (you ? ' you' : '') + '" title="' + esc(sub) + '">' + esc(sub) + '</div>', tl: g, meta: mt });
   };
   const prow = p => {
     const a = xp(p.start), w = Math.max(6, xp(p.end) - a), until = gapDays(td, p.start);
-    const g = '<div class="gantt"><span class="bar plan" style="left:' + a + 'px;width:' + w + 'px"></span><span class="lab" style="left:' + (a + w) + 'px">' + esc(shortD(p.start) + ' to ' + shortD(p.end)) + '</span></div>';
-    const sub = p.start <= td ? 'Started ' + agoK(p.start) : 'Starts in ' + (until < 14 ? nDays(until) : Math.round(until / 7) + ' weeks');
-    rows.push({ key: 'plan:' + p.id, cls: 'plan', name: '<div class="nm"><i></i>' + esc(p.name) + '</div><div class="nt">' + esc(sub) + '</div>', tl: g, meta: 'Planned<br>' + nDays(gapDays(p.start, p.end)).replace('since today', '') });
+    // once its start day comes, a planned project is under way: the days so far fill in, up to and including today
+    const on = p.start <= td, span = Math.max(1, gapDays(p.start, p.end)), gone = on ? Math.min(span, gapDays(p.start, td) + 1) : 0, left = gapDays(td, p.end);
+    const g = '<div class="gantt"><span class="bar plan" style="left:' + a + 'px;width:' + w + 'px">' + (on ? '<i style="width:' + Math.round(gone / span * 100) + '%"></i>' : '') + '</span><span class="lab" style="left:' + (a + w) + 'px">' + esc(shortD(p.start) + ' to ' + shortD(p.end)) + '</span></div>';
+    const sub = on ? 'Started ' + agoK(p.start) : 'Starts in ' + (until < 14 ? nDays(until) : Math.round(until / 7) + ' weeks');
+    // the price in its own currency (eur() writes the home symbol first)
+    const pr = p.price ? esc(curSym(p.cur || CURC) + eur(p.price).slice(SYM.length)) + ' agreed' : '';
+    const meta = on ? (pr || 'Under way') + '<br>' + (left <= 0 ? 'Ends today' : left + (left === 1 ? ' day' : ' days') + ' left') : 'Planned<br>' + (pr || nDays(gapDays(p.start, p.end)).replace('since today', ''));
+    rows.push({ key: 'plan:' + p.id, cls: 'plan' + (on ? ' run' : ''), name: '<div class="nm"><i></i>' + esc(p.name) + '</div><div class="nt">' + esc(sub) + '</div>', tl: g, meta });
   };
   const gh = t => rows.push({ key: '', cls: 'gh', name: esc(t), tl: '', meta: '' });
   list.forEach(crow);
-  if (plan.length) { gh('Coming up'); plan.forEach(prow); }
+  // started ones sit with the work in progress; only those still ahead are Coming up
+  plan.filter(p => p.start <= td && !own.has(p)).forEach(prow);
+  const ahead = plan.filter(p => p.start > td && !own.has(p));
+  if (ahead.length) { gh('Coming up'); ahead.forEach(prow); }
   if (pjFin && fin.length) { gh('Finished'); fin.forEach(crow); }
   let scale = '', lines = '';
   for (let m = firstOf(s0, 1); m < e0; m = firstOf(m, 1)) { const x = xp(m); scale += '<span style="left:' + x + 'px">' + MON[dateOf(m).getMonth()].slice(0, 3) + (dateOf(m).getMonth() === 0 ? ' ' + dateOf(m).getFullYear() : '') + '</span>'; lines += '<i style="left:' + x + 'px"></i>'; }
@@ -3746,8 +3859,9 @@ function projectsView(clients) {
       '<footer><button type="button" class="ghost" id="pjCancel">Cancel</button><button type="submit" class="primary">Add project</button></footer></form>';
   } else if (pjOpen.startsWith('plan:')) {
     const p = pjPlan.find(q => 'plan:' + q.id === pjOpen);
-    if (p) { ed = '<div class="pj-ed" data-plan="' + esc(p.id) + '"><header><h3>' + esc(p.name) + '</h3><p>Planned, ' + esc(shortD(p.start)) + ' to ' + esc(shortD(p.end)) + '</p></header>' +
+    if (p) { ed = '<div class="pj-ed" data-plan="' + esc(p.id) + '"><header><h3>' + esc(p.name) + '</h3><p>' + (p.start <= td ? 'Under way, ' : 'Planned, ') + esc(shortD(p.start)) + ' to ' + esc(shortD(p.end)) + '</p></header>' +
       fld('Dates', rangeField(p, td), '<output>' + rgLen(p.start, p.end) + '</output>') +
+      fld('Price', '<div class="amt"><label>Agreed<input type="number" min="0" step="50" inputmode="decimal" data-pp="1" value="' + (p.price || '') + '" placeholder="0"></label><div>Currency' + seg('data-pcur', [...new Set([CURC, 'EUR', 'USD'])].map(c => [curSym(c), c]), p.cur || CURC) + '</div></div>') +
       '<footer><button type="button" class="ghost danger" data-prm="1">Remove</button><button type="button" class="primary" id="pjDone">Done</button></footer></div>'; }
   } else if (pjOpen) {
     const c = clients.find(q => q.name === pjOpen);
@@ -3759,6 +3873,9 @@ function projectsView(clients) {
         fld('Kind', seg('data-kind', [['Project', 'project'], ['Monthly', 'monthly'], ['Hourly', 'hourly']], kind)) +
         (kind === 'hourly' ? fld('Rate', '<div class="amt"><label>An hour<input type="number" min="0" step="5" inputmode="decimal" data-m="rate" value="' + (cfg.rate || '') + '" placeholder="0"></label><div>Currency' + seg('data-cur', [...new Set([CURC, 'EUR', 'USD'])].map(c => [curSym(c), c]), cfg.cur || CURC) + '</div></div>') : '') +
         (kind !== 'project' ? '' : fld('Price', '<div class="amt three"><label>Agreed<input type="number" min="0" step="50" inputmode="decimal" data-m="price" value="' + (cfg.price || '') + '" placeholder="0"></label><label>Still to invoice<input type="number" min="0" step="50" inputmode="decimal" data-m="left" value="' + (cfg.price ? (cfg.left != null ? cfg.left : cfg.price) : '') + '" placeholder="0"></label><div>Currency' + seg('data-cur', [...new Set([CURC, 'EUR', 'USD'])].map(c => [curSym(c), c]), cfg.cur || CURC) + '</div></div>', (() => { const o = owed(c); return o.price ? '<output>' + eur(o.v) + ' left</output>' : ''; })()) + fld('Progress', '<input type="range" min="0" max="100" step="5" value="' + p + '" data-k="progress" aria-label="Progress for ' + esc(c.name) + '">', '<output>' + (cfg.progress == null ? 'Not set' : p + '%') + '</output>') + fld('Due by', dueField(c.name, cfg.due, opts.filter(o => o[1]), td), cfg.due ? '<button type="button" class="dp-x" data-due="">Clear</button>' : '<span class="dp-n">None</span>')) +
+        (joined.get(c.name) ? (jp => fld('Planned', '<button type="button" class="pj-plan" data-open-plan="' + esc(jp.id) + '"><span>' + esc(jp.name) + '</span><span>' + esc(shortD(jp.start) + ' to ' + shortD(jp.end)) + '</span></button>'))(joined.get(c.name)) : '') +
+        fld('This year', '<div class="amt"><label>Earned<input type="number" min="0" step="50" inputmode="decimal" data-m="ytd" value="' + (ytdOwn(cfg) != null ? cfg.ytd : '') + '" placeholder="' + Math.round(c.ytd || 0) + '"></label></div>',
+          '<output>' + (ytdOwn(cfg) != null ? 'Set by you' + (c.ytd ? ', invoices say ' + esc(eur(c.ytd)) : '') : c.ytd ? 'From your invoices' : 'No invoices this year') + '</output>') +
         '<footer><button type="button" class="primary" id="pjDone">Done</button></footer></div>';
     }
   }
@@ -3830,13 +3947,17 @@ function pjClick(e) {
     if (rm) { rgM = firstOf(rgM || firstOf(pjNew[rgWhich], 0), +rm.dataset.rm); render(); return; }
     if (rd) { rgPick(pjNew, rd.dataset.rd); render(); return; }
   }
+  const op = t.closest('[data-open-plan]');
+  if (op) { pjOpen = 'plan:' + op.dataset.openPlan; render(); return; }
   const pe = t.closest('[data-plan]');
   if (pe) {
     const p = pjPlan.find(q => q.id === pe.dataset.plan); if (!p) return;
     const rw = t.closest('[data-rw]'), rm = t.closest('[data-rm]'), rd = t.closest('[data-rd]');
     if (rw) { rgWhich = rw.dataset.rw; rgM = ''; render(); return; }
     if (rm) { rgM = firstOf(rgM || firstOf(p[rgWhich], 0), +rm.dataset.rm); render(); return; }
+    const pc = t.closest('[data-pcur]');
     if (rd) rgPick(p, rd.dataset.rd);
+    else if (pc) { if (pc.dataset.pcur === CURC) delete p.cur; else p.cur = pc.dataset.pcur; }
     else if (t.closest('[data-prm]')) { pjPlan = pjPlan.filter(q => q !== p); pjOpen = ''; }
     else return;
     savePj(); render(); return;
@@ -3877,9 +3998,13 @@ $('pjSheet').addEventListener('input', e => {
   if (b) { let i = b.querySelector('i'); if (!i) { i = document.createElement('i'); b.append(i); } i.className = ''; i.style.width = r.value + '%'; }
 });
 $('pjSheet').addEventListener('change', e => {
+  const pp = e.target.closest('input[data-pp]');
+  if (pp) { const p = pjPlan.find(q => q.id === pp.closest('[data-plan]').dataset.plan); if (!p) return;
+    const v = pp.value === '' ? null : Math.max(0, +pp.value); if (v) p.price = v; else delete p.price; savePj(); render(); return; }
   const a = e.target.closest('input[data-m]');
   if (a) { const n = a.closest('[data-ed]').dataset.ed, k = a.dataset.m, v = a.value === '' ? null : Math.max(0, +a.value), cfg = { ...(pjCfg[n] || {}) };
     if (v == null) delete cfg[k]; else cfg[k] = v;
+    if (k === 'ytd') { if (v == null) delete cfg.ytdY; else cfg.ytdY = new Date(nowMs()).getFullYear(); }
     // a new price starts with all of it to invoice; editing what is left dates it today
     if (k === 'price' && v != null && cfg.left == null) { cfg.left = v; cfg.asof = data.today; }
     if (k === 'left') cfg.asof = data.today;

@@ -38,7 +38,11 @@ Each one is optional. Ask Claude to set it up:
 
 ## Update
 
-Ask Claude to "update Daybook". Your tasks and settings stay.
+Daybook does not update itself. Ask Claude:
+
+> Update the Daybook skill from github.com/kliubyn/daybook.
+
+Then quit Daybook and open it again. Your tasks and settings stay. What changed is in the [changelog](skill/CHANGELOG.md).
 
 ## Uninstall
 

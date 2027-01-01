@@ -119,18 +119,18 @@ try: cfg = json.load(open(X('~/.config/daybook/config.json')))
 except Exception: cfg = {}
 FORCE = os.environ.get('DAYBOOK_FORCE') == '1'
 
-def cached(name, ttl, fn):
+def cached(name, ttl, fn, ok=lambda v: True):
     path = os.path.join(CACHE_DIR, name + '.json')
     try:
         old = json.load(open(path))
-        if not FORCE and time.time() - old['at'] < ttl: return old['v']
+        if not FORCE and time.time() - old['at'] < ttl and ok(old['v']): return old['v']
     except Exception: old = None
     try:
         v = fn()
         if 'error' not in v: json.dump({'at': time.time(), 'v': v}, open(path, 'w'))
         return v
     except Exception as e:
-        return {'error': str(e)[:300], 'stale': old['v'] if old else None}
+        return {'error': str(e)[:300], 'stale': old['v'] if old else None, 'stale_at': old['at'] if old else None}
 
 def posthog():
     p = cfg['posthog']
@@ -352,14 +352,35 @@ def money(proj):
         import openpyxl
     import importlib.util
     m = cfg['money']
-    spec = importlib.util.spec_from_file_location('income_builder', X(m['builder']))
-    bd = importlib.util.module_from_spec(spec); spec.loader.exec_module(bd)
+    real = X(m['builder'])
+    builder, mir_err = real, None
+    # macOS will not let this Python read iCloud Drive when the app starts it (it cannot even ask), so the app
+    # copies the builder, the tracker and the invoice PDFs to ~/Library/Caches/daybook/icloud first (manifest.json
+    # lists them with their own times). The builder finds Documents from where it sits, so the copy works as is.
+    mir = os.path.join(CACHE_DIR, 'icloud')
+    try: man = json.load(open(os.path.join(mir, 'manifest.json')))
+    except Exception: man = None
+    if man and man.get('error'): mir_err = man['error']
+    elif man and man.get('builder') and os.path.exists(os.path.join(mir, man['builder'])):
+        for rel, v in man.get('files', {}).items():
+            try: os.utime(os.path.join(mir, rel), (v['m'] / 1000, v['m'] / 1000))
+            except OSError: pass
+        builder = os.path.join(mir, man['builder'])
+    spec = importlib.util.spec_from_file_location('income_builder', builder)
+    bd = importlib.util.module_from_spec(spec)
+    try: spec.loader.exec_module(bd)
+    except BaseException as e:   # the builder exits (SystemExit) when it cannot find Documents
+        raise RuntimeError('Could not copy your invoices from iCloud Drive: ' + mir_err if mir_err else 'Could not read ' + os.path.basename(builder) + ': ' + str(e))
     pc_path = os.path.join(CACHE_DIR, 'invoices.json')
     try: pc = json.load(open(pc_path))
     except Exception: pc = {}
+    # the year comes from the calendar, not from the builder. The year before is read too: its last quarter is
+    # filed in January, and last invoices, usual amounts and unbilled hours look back past 1 January
+    today = datetime.date.today()
+    goal_year, Y = bd.YEAR, today.year
     orig_parse = bd.parse_invoice
     def parse(p):
-        st = os.stat(p); key = '%s|%d|%d' % (p, st.st_mtime, st.st_size)
+        st = os.stat(p); key = '%s|%d|%d|%d' % (p, st.st_mtime, st.st_size, bd.YEAR)   # what counts as hers depends on the year
         if key not in pc:
             v = orig_parse(p)
             if v and not file_client(os.path.basename(p)):
@@ -370,39 +391,47 @@ def money(proj):
             pc[key] = v
         return pc[key]
     bd.parse_invoice = parse
-    path = bd.latest_tracker()
-    rows = []
-    if path:
-        wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
-        for row in wb['Invoices %d' % bd.YEAR].iter_rows(values_only=True):
-            if len(row) < 6: continue
-            name, dt, no, orig, eur = row[0], row[1], row[3], row[4], row[5]
-            if isinstance(dt, datetime.datetime) and isinstance(eur, (int, float)) and name and str(name).strip() and dt.year == bd.YEAR:
-                rows.append(dict(name=str(name).strip(), date=dt.date().isoformat(), month=dt.month, eur=float(eur),
-                                 no=str(no or '').strip(), orig=bd.money(orig)))
-    new, skipped = bd.invoice_rows(rows)
-    json.dump({k: v for k, v in pc.items() if os.path.exists(k.split('|')[0])}, open(pc_path, 'w'))
-    for r in new: r['name'] = file_client(r['file']) or r.get('bill_to') or ('Invoice ' + r['no'])
-    allr = rows + new
-    # invoices sent with no PDF in the folder (made in a chat, say), listed in config money.unfiled
-    for x in m.get('unfiled', []):
-        try: d = datetime.date.fromisoformat(x['date'])
-        except Exception: continue
-        if d.year != bd.YEAR or not x.get('name'): continue
-        eur = float(x['eur']) if x.get('eur') else float(x.get('usd') or 0) * float(x.get('rate') or 0.86)
-        allr.append(dict(name=x['name'], date=d.isoformat(), month=d.month, eur=eur, no=str(x.get('no') or ''), orig=None, file=None))
+    fx = {}
+    def read_year(y):
+        bd.YEAR = y
+        path = bd.latest_tracker()
+        rows = []
+        if path:
+            wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
+            for row in wb['Invoices %d' % y].iter_rows(values_only=True):
+                if len(row) < 6: continue
+                name, dt, no, orig, eur = row[0], row[1], row[3], row[4], row[5]
+                if isinstance(dt, datetime.datetime) and isinstance(eur, (int, float)) and name and str(name).strip() and dt.year == y:
+                    rows.append(dict(name=str(name).strip(), date=dt.date().isoformat(), month=dt.month, eur=float(eur),
+                                     no=str(no or '').strip(), orig=bd.money(orig)))
+        new, skipped = bd.invoice_rows(rows)
+        # early in a year no invoice may have a printed exchange rate yet: use the last one from the year before
+        printed = {r['cur']: r['rate'] for r in sorted(new, key=lambda r: r['date']) if r.get('rate')}
+        for r in new:
+            if r['cur'] != 'EUR' and r['cur'] not in printed and r['cur'] in fx: r['rate_used'] = fx[r['cur']]; r['eur'] = round(r['amt'] * fx[r['cur']], 2)
+        fx.update(printed)
+        for r in new: r['name'] = file_client(r['file']) or r.get('bill_to') or ('Invoice ' + r['no'])
+        out = rows + new
+        # invoices sent with no PDF in the folder (made in a chat, say), listed in config money.unfiled
+        for x in m.get('unfiled', []):
+            try: d = datetime.date.fromisoformat(x['date'])
+            except Exception: continue
+            if d.year != y or not x.get('name'): continue
+            eur = float(x['eur']) if x.get('eur') else float(x.get('usd') or 0) * float(x.get('rate') or 0.86)
+            out.append(dict(name=x['name'], date=d.isoformat(), month=d.month, eur=eur, no=str(x.get('no') or ''), orig=None, file=None))
+        # paid in cash, never invoiced: counts toward the year, but is not a client
+        inc, cash_m = [0.0] * 12, [0.0] * 12
+        for r in out: r['y'] = y; inc[r['month'] - 1] += r['eur']
+        for x in m.get('cash', []):
+            try: d = datetime.date.fromisoformat(x['date'])
+            except Exception: continue
+            if d.year == y: inc[d.month - 1] += float(x.get('eur') or 0); cash_m[d.month - 1] += float(x.get('eur') or 0)
+        return dict(path=path, rows=out, new=len(new), skipped=skipped, inc=inc, cash_m=cash_m)
+    last, this = read_year(Y - 1), read_year(Y)
+    json.dump({k: v for k, v in pc.items() if k.count('|') == 3 and os.path.exists(k.split('|')[0])}, open(pc_path, 'w'))
+    allr, inc, cash_m, path = last['rows'] + this['rows'], this['inc'], this['cash_m'], this['path']
     aliases = dict(ALIAS, **{norm(k): v for k, v in m.get('aliases', {}).items()})
-    today = datetime.date.today()
-    inc = [0.0] * 12
-    for r in allr: inc[r['month'] - 1] += r['eur']
-    # paid in cash, never invoiced: counts toward the year, but is not a client
-    cash_m = [0.0] * 12
-    for x in m.get('cash', []):
-        try: d = datetime.date.fromisoformat(x['date'])
-        except Exception: continue
-        if d.year == bd.YEAR: inc[d.month - 1] += float(x.get('eur') or 0); cash_m[d.month - 1] += float(x.get('eur') or 0)
-    cur = today.month if today.year == bd.YEAR else 12
-    done = 12 if today.year > bd.YEAR else max(0, cur - 1)
+    cur, done = today.month, today.month - 1
     tgt = bd.GOAL / 12
     cl, label = {}, {}
     for r in allr:
@@ -410,7 +439,8 @@ def money(proj):
         if not k: continue
         label.setdefault(k, {}); label[k][disp] = label[k].get(disp, 0) + 1
         c = cl.setdefault(k, {'ytd': 0, 'n': 0, 'last': '', 'months': set(), 'd90': 0, 'inv': []})
-        c['ytd'] += r['eur']; c['n'] += 1; c['months'].add(r['month']); c['inv'].append([r['date'], round(r['eur'])])
+        if r['y'] == Y: c['ytd'] += r['eur']; c['n'] += 1; c['months'].add(r['month'])
+        c['inv'].append([r['date'], round(r['eur'])])
         if r['date'] > c['last']: c['last'] = r['date']
         if (today - datetime.date.fromisoformat(r['date'])).days <= 90: c['d90'] += r['eur']
     # merge keys where one is a prefix of another (acme / acmeco)
@@ -445,11 +475,12 @@ def money(proj):
     clients.sort(key=lambda c: (order[c['tie']], -c['d90'], -c['ytd']))
     dupes = {}
     for r in allr: dupes.setdefault(r['no'], []).append(r.get('file') or r['name'])
-    return {'year': bd.YEAR, 'goal': bd.GOAL, 'ytd': round(sum(inc)), 'inc': [round(x) for x in inc],
+    return {'year': Y, 'goal': bd.GOAL, 'goal_year': goal_year, 'ytd': round(sum(inc)), 'inc': [round(x) for x in inc],
             'done': done, 'pace': round(sum(inc[:done]) - tgt * done), 'month': round(inc[cur - 1]),
-            'tracker': os.path.basename(path) if path else None, 'from_pdfs': len(new),
-            'unreadable': [s['file'] for s in skipped if s['file'] not in m.get('ignore_unreadable', [])], 'dupes': {k: v for k, v in dupes.items() if k and len(v) > 1},
-            'clients': clients, 'inv_dir': bd.INVOICE_DIR, 'cash_m': [round(x) for x in cash_m]}
+            'tracker': os.path.basename(path) if path else None, 'from_pdfs': this['new'],
+            'prev': {'year': Y - 1, 'ytd': round(sum(last['inc'])), 'inc': [round(x) for x in last['inc']], 'cash_m': [round(x) for x in last['cash_m']]},
+            'unreadable': sorted({s['file'] for s in last['skipped'] + this['skipped'] if s['file'] not in m.get('ignore_unreadable', [])}), 'dupes': {k: v for k, v in dupes.items() if k and len(v) > 1},
+            'clients': clients, 'inv_dir': os.path.join(os.path.dirname(os.path.dirname(real)), 'Invoices'), 'cash_m': [round(x) for x in cash_m]}
 
 extra = {}
 # minutes you were using a browser, from Chromium browsers' own history (Dia, Arc, Chrome, Brave, Edge, Vivaldi).
@@ -489,7 +520,7 @@ proj = projects()
 extra['projects'] = proj
 if 'posthog' in cfg: extra['posthog'] = cached('posthog', 1200, posthog)
 if 'navbar' in cfg: extra['navbar'] = cached('navbar', 1800, navbar)
-if 'money' in cfg: extra['money'] = cached('money', 3600, lambda: money(proj))
+if 'money' in cfg: extra['money'] = cached('money', 3600, lambda: money(proj), lambda v: v.get('year') == datetime.date.today().year)   # a new year is read at once
 if SITES: extra['icons'] = cached('icons', 7 * 86400, favicons)
 try: extra['plaus_daily'] = cached('plaus_daily', 1800, plaus_daily)
 except Exception: pass
